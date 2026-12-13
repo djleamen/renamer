@@ -168,7 +168,8 @@ def process_directory(directory_path, duration=10, start_time=0, first_n_words=N
     if not directory.exists() or not directory.is_dir():
         print(f"Error: Directory '{directory}' does not exist or is not a directory")
         return
-    mp3_files = list(directory.glob('*.mp3'))
+    # glob('*.mp3') is case-sensitive on Linux and macOS and would skip "TRACK01.MP3"
+    mp3_files = sorted(p for p in directory.iterdir() if p.is_file() and p.suffix.lower() == '.mp3')
     if not mp3_files:
         print(f"No MP3 files found in {directory}")
         return
