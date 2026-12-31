@@ -1,6 +1,6 @@
 # MP3 Renamer
 
-[![Python Version](https://img.shields.io/badge/python-3.6%2B-blue)](https://www.python.org/downloads/)
+[![Python Version](https://img.shields.io/badge/python-3.8%2B-blue)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/github/license/djleamen/renamer)](LICENSE)
 ![Status](https://img.shields.io/badge/status-active-brightgreen)
 [![Last Commit](https://img.shields.io/github/last-commit/djleamen/renamer)](https://github.com/djleamen/renamer/commits)
@@ -11,20 +11,21 @@ A Python tool that automatically renames MP3 files based on their speech content
 
 - Scans a directory for MP3 files
 - Converts each MP3 to WAV format (temporarily)
-- Uses OpenAI's Whisper model for high-quality transcription (with Google Speech API as fallback)
+- Uses OpenAI's Whisper model on your computer for high-quality transcription (with Google Speech API as fallback)
 - Extracts the first sentence or a specified number of words from the transcription
 - Renames the MP3 file based on this extracted text
 - Cleans filenames to ensure they are valid
 
 ## Requirements
 
-- Python 3.6 or later
+- Python 3.8 or later (needed by `openai-whisper` and `torch`)
 - Required Python packages (install with `pip install -r requirements.txt`):
   - openai-whisper (for state-of-the-art speech recognition)
   - torch (required for Whisper)
   - SpeechRecognition (fallback recognition)
   - pydub (audio file manipulation)
   - PyAudio (for audio processing)
+  - certifi (fixes certificate errors on macOS)
 - FFmpeg (for MP3 conversion, used by pydub)
 
 ## Installation
@@ -62,7 +63,7 @@ Available options:
 - `-s, --start SECONDS` - Start processing from this time (default: 0 seconds)
 - `-f, --first N` - Use the first N words for the filename instead of a sentence
 - `-v, --verbose` - Enable verbose output for debugging
-- `-e, --engine {whisper,google,both}` - Choose the speech recognition engine (default: whisper)
+- `-e, --engine {whisper,google,both}` - Choose the speech recognition engine (default: whisper). `both` also switches to Google if Whisper can't start
 - `-m, --model {tiny,base,small,medium,large}` - Select Whisper model size (default: base)
 
 ### Examples
@@ -112,3 +113,12 @@ If you encounter issues:
 2. Use `--model small` or `--model medium` for better transcription
 3. Adjust the `--start` and `--duration` parameters to capture the correct part of audio
 4. Use `--first N` to bypass sentence detection if it's not working well
+5. If macOS reports SSL certificate errors, run `python run_mac_fix.py` with the same arguments
+
+## Privacy
+
+Whisper runs locally, so your audio stays on your computer. The Google engine sends the clip to Google. That includes the default engine's fallback, which runs for any file Whisper can't transcribe.
+
+## License
+
+[MIT](LICENSE)
